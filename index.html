@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ce antrenament ți se potrivește?</title>
+<meta name="claude:search" content="Test în română cu 5 întrebări care recomandă un tip de antrenament, cu scor de potrivire, bare de evaluare, avantaje, dezavantaje și program săptămânal. Interfață întunecată de fitness.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#10151f;--card:#1a2231;--line:#2e3a50;--tx:#eef2f8;--mut:#9aa8bf;--red:#e5484d;--blue:#3b82f6;--yel:#f5c518;--grn:#30b566;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 Barlow,system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:24px 18px 40px}
+h1,h2,h3{font-family:'Barlow Condensed',Barlow,sans-serif;line-height:1.1;margin:0 0 12px}
+h1{font-size:2.2rem}h2{font-size:1.45rem;margin-top:30px}
+p{margin:0 0 12px;color:var(--mut)}
+button{font:600 1rem Barlow,system-ui,sans-serif;color:var(--tx);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px 16px;width:100%;margin-top:10px;text-align:left;cursor:pointer}
+button:hover{border-color:var(--blue)}button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button.main{background:var(--blue);border-color:var(--blue);text-align:center}
+button.back{background:none;border:0;color:var(--mut);width:auto;padding-left:0}
+.bar{display:flex;align-items:center;gap:4px;height:56px;margin-bottom:20px}
+.bar:before,.bar:after{content:"";flex:1;height:6px;background:#788397;border-radius:3px}
+.pl{width:14px;border-radius:4px;border:2px solid var(--line);height:28px}
+.pl.on{border:0}
+.score{display:flex;align-items:center;gap:16px;margin:16px 0}
+.ring{flex:none;width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--v)*1%),var(--line) 0)}
+.ring div{width:90px;height:90px;border-radius:50%;background:var(--bg);display:grid;place-content:center;text-align:center;font:700 2.4rem/1 'Barlow Condensed',sans-serif}
+.ring small{font:400 .8rem Barlow;color:var(--mut)}
+.r{margin-bottom:10px}.r span{display:flex;justify-content:space-between}
+.t{height:10px;background:var(--line);border-radius:5px}.t i{display:block;height:100%;border-radius:5px}
+ul{padding-left:20px;margin:0}
+.day{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.day b{width:36px;flex:none}.day small{display:block;color:var(--mut)}.rest{color:var(--mut)}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script>
+const Q=[
+["Care este obiectivul tău principal?",["Masă musculară","Slăbit","Forță","Condiție fizică generală"]],
+["Ce experiență ai?",["Începător (sub 6 luni)","Intermediar (6 luni – 2 ani)","Avansat (peste 2 ani)"]],
+["Unde te antrenezi?",["La sală","Acasă, cu gantere","Fără echipament sau în parc"]],
+["Câte zile pe săptămână?",["2 zile","3 zile","4 zile","5 zile"]],
+["Cât durează o sesiune?",["20–30 de minute","Aproximativ 45 de minute","60 de minute sau mai mult"]]];
+// fit: fiecare rând = o întrebare, valori 0–10 pe opțiune; r = grăsime, mușchi, începător, timp, recuperare
+const P=[
+{n:"Full Body",d:"Tot corpul la fiecare antrenament.",fit:[[8,7,8,9],[10,7,5],[10,9,6],[10,10,6,3],[6,10,9]],r:[7,7,10,8,5],s:["A","B"],
+pro:["Fiecare grupă musculară e lucrată des","Dacă sari o zi, pierzi puțin","Ușor de învățat"],con:["Sesiunile pot fi obositoare","Volum limitat pe grupă pentru avansați"]},
+{n:"Upper/Lower",d:"Alternezi partea superioară cu cea inferioară.",fit:[[9,6,10,7],[5,10,9],[10,8,4],[5,6,10,6],[4,9,10]],r:[6,9,7,7,6],s:["U","L"],
+pro:["Echilibru bun între volum și recuperare","Excelent pentru forță și masă","Fiecare grupă de două ori pe săptămână la 4 zile"],con:["Ideal abia de la 4 zile","Zilele de picioare sunt solicitante"]},
+{n:"Push/Pull/Legs",d:"Împins, tras și picioare în zile separate.",fit:[[10,5,7,5],[3,8,10],[10,7,3],[1,6,7,10],[2,7,10]],r:[5,10,5,5,8],s:["Pu","Pl","Lg"],
+pro:["Volum mare pentru creștere musculară","Sesiuni clare și concentrate"],con:["Cere multe zile și consecvență","Recuperare solicitantă"]},
+{n:"HIIT",d:"Intervale intense și circuite scurte.",fit:[[3,10,3,8],[6,9,8],[7,9,10],[8,10,7,4],[10,7,4]],r:[9,4,5,10,8],s:["H","C"],
+pro:["Consumi multe calorii în timp scurt","Îmbunătățește rezistența","Merge aproape oriunde"],con:["Puțin stimul pentru masă musculară","Solicită articulațiile și recuperarea"]},
+{n:"Calisthenics",d:"Forță folosind greutatea propriului corp.",fit:[[6,7,7,9],[7,9,8],[4,6,10],[7,10,8,6],[7,10,7]],r:[7,7,7,8,6],s:["A","B"],bw:1,
+pro:["Echipament minim","Dezvoltă control și forță relativă","Te poți antrena și afară"],con:["Progresia e mai greu de măsurat","Picioarele primesc mai puțină încărcare"]}];
+// mișcări: [sală, gantere, corp]
+const M={
+sq:["Genuflexiuni cu bara","Genuflexiuni goblet","Genuflexiuni"],
+hg:["Îndreptări românești","Îndreptări românești cu gantere","Ridicări de bazin"],
+lu:["Presă pentru picioare","Fandări cu gantere","Fandări"],
+ch:["Împins la piept","Împins cu gantere de pe podea","Flotări"],
+sh:["Presă militară","Presă umeri cu gantere","Flotări pike"],
+ro:["Ramat la cablu","Ramat cu gantera","Ramat inversat (sau Superman)"],
+pd:["Tracțiuni la helcometru","Pullover cu gantera","Tracțiuni (sau îngeri pe burtă)"],
+bi:["Flexii biceps","Flexii cu gantere","Tracțiuni supinație (sau flexii cu rucsac)"],
+tr:["Extensii triceps","Extensii triceps cu gantera","Flotări diamant"],
+co:["Planșă","Planșă","Planșă"],
+bp:["Bicicletă în sprint","Thrusters cu gantere","Burpees"],
+mc:["Vâslit (aparat)","Swing cu gantera","Mountain climbers"]};
+const S={A:["Full Body A","sq ch ro hg co"],B:["Full Body B","hg sh pd lu co"],U:["Partea superioară","ch ro sh pd tr"],L:["Partea inferioară","sq hg lu co mc"],
+Pu:["Push (împins)","ch sh tr ch co"],Pl:["Pull (tras)","pd ro bi hg co"],Lg:["Legs (picioare)","sq hg lu co mc"],H:["Intervale HIIT","bp mc sq co ch"],C:["Circuit de forță","sq ch ro lu co"]};
+const col=["var(--red)","var(--blue)","var(--yel)","var(--grn)","var(--red)"];
+const app=document.getElementById("app");
+let a=[],i=0,rank=[],view=0;
+const bar=()=>`<div class="bar" aria-hidden="true">${col.map((c,k)=>`<span class="pl ${k<a.length?"on":""}" style="${k<a.length?`background:${c};height:${54-k*6}px`:""}"></span>`).join("")}</div>`;
+function quiz(){
+const[t,o]=Q[i];
+app.innerHTML=`${bar()}<p>Întrebarea ${i+1} din 5</p><h1>${t}</h1>${o.map((x,k)=>`<button data-k="${k}">${x}</button>`).join("")}${i?'<button class="back" data-act="back">Înapoi</button>':""}`;
+}
+function result(){
+const p=P[rank[view].k],score=rank[view].s,days=a[3]+2;
+const slots=[[0,3],[0,2,4],[0,1,3,4],[0,1,2,4,5]][a[3]];
+const eq=p.bw?2:a[2],count=a[4]+3;
+let n=0;
+const week=["Lun","Mar","Mie","Joi","Vin","Sâm","Dum"].map((d,k)=>{
+if(!slots.includes(k))return`<div class="day rest"><b>${d}</b><span>Odihnă sau plimbare</span></div>`;
+if(p.n=="HIIT"&&days>3&&n%4==2){n++;return`<div class="day"><b>${d}</b><span>Cardio ușor<small>${["20–30","40","45"][a[4]]} min de mers alert sau bicicletă</small></span></div>`}
+const s=S[p.s[n++%p.s.length]];
+return`<div class="day"><b>${d}</b><span>${s[0]}<small>${s[1].split(" ").slice(0,count).map(m=>M[m][eq]).join(", ")}</small></span></div>`}).join("");
+const names=["Pierdere de grăsime","Creștere musculară","Potrivit pentru începători","Eficiență în timp","Necesar de recuperare"];
+const sets=p.n=="HIIT"?`${a[1]?"4–5":"3"} runde: ${a[1]?"40 s lucru, 20 s pauză":"20 s lucru, 40 s pauză"}.`:`${["2–3","3","3–4"][a[1]]} serii de 8–12 repetări per exercițiu (planșa: 20–45 s).`;
+const lab=score>=80?"Potrivire excelentă":score>=65?"Potrivire bună":"Potrivire parțială";
+app.innerHTML=`<p>${view?"A doua opțiune":"Cea mai bună opțiune pentru tine"}</p><h1>${p.n}</h1><p>${p.d}</p>
+<div class="score"><div class="ring" style="--v:${score};--c:${score>=80?"var(--grn)":score>=65?"var(--yel)":"var(--red)"}" role="img" aria-label="Scor ${score} din 100"><div>${score}<small>din 100</small></div></div><div><h3>${lab}</h3><p>${view?`Prima opțiune, ${P[rank[0].k].n}, are ${rank[0].s}.`:`Următoarea, ${P[rank[1].k].n}, are ${rank[1].s}.`}</p></div></div>
+<button class="main" data-act="cmp">${view?"Înapoi la prima opțiune":"Compară cu locul 2"}</button>
+<h2>Evaluare</h2>${p.r.map((v,k)=>{const o=P[rank[1-view].k].r[k];return`<div class="r"><span>${names[k]}<b>${v}/10</b></span><div class="t"><i style="width:${v*10}%;background:${col[k]}"></i></div>${view?`<p>Prima opțiune: ${o}/10</p>`:""}</div>`}).join("")}
+<p>La recuperare, o notă mai mare înseamnă că ai nevoie de mai multă odihnă.</p>
+<h2>Avantaje</h2><ul>${p.pro.map(x=>`<li>${x}</li>`).join("")}</ul>
+<h2>Dezavantaje</h2><ul>${p.con.map(x=>`<li>${x}</li>`).join("")}</ul>
+<h2>Program săptămânal</h2><p>${sets} Începe cu 5–10 minute de încălzire, incluse în durata sesiunii.</p>${week}
+<p style="margin-top:16px">Scorul este orientativ. Dacă ai dureri sau probleme de sănătate, discută cu un medic înainte.</p>
+<button class="main" data-act="again">Reia testul</button>`;
+}
+app.onclick=e=>{
+const b=e.target.closest("button");if(!b)return;
+const act=b.dataset.act;
+if(act=="cmp"){view=1-view;result()}
+else if(act=="again"){a=[];i=0;view=0;quiz()}
+else if(act=="back"){i--;a.pop();quiz()}
+else{a[i]=+b.dataset.k;i++;
+if(i<5)quiz();else{
+const w=[3,2,2,2,1];
+rank=P.map((p,k)=>({k,s:p.fit.reduce((t,f,q)=>t+f[a[q]]*w[q],0)})).sort((x,y)=>y.s-x.s);
+result()}}
+scrollTo(0,0);
+};
+quiz();
+</script>
+</body>
+</html>
